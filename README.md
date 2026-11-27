@@ -2,13 +2,27 @@
 
 **A personal AI workspace for research, writing, learning and building.**
 
-[Source code](https://github.com/PRITIDIPADAS/cnextjs-ai-chatbot)
+[Open the app](https://pritidipadas.github.io/cnextjs-ai-chatbot/) · [Source code](https://github.com/PRITIDIPADAS/cnextjs-ai-chatbot)
+
+## Start using the AI without an API key
+
+1. Open the app using the link above.
+2. Select **Load free AI on this device** on the home screen.
+3. Let the model download once. The smallest model is estimated to need about 376 MB of graphics memory; the first download may take a while.
+4. When it says **AI is ready**, return to Chat workspace and send a message.
+
+No API account, API key, paid credits or separate model-provider account is needed for this on-device option. It requires a WebGPU-compatible browser and device. Recent Chrome or Edge on a supported computer is recommended. If WebGPU is unavailable, the local model cannot run on that device.
+
+The built-in model is **SmolLM2 360M Instruct** through [WebLLM](https://github.com/mlc-ai/web-llm). It is deliberately small so it can run in a browser. Its answers are much less capable than large hosted models, and it may make mistakes. It is suitable for short general tasks, basic explanations and drafting, not high-stakes decisions or unsupervised research. Verify facts and citations independently.
+
+The first run downloads model files from the model host and browser CDN. After that, WebLLM caches the model in browser storage where supported. Chat prompts and model inference stay in the browser when using the on-device model; do not confuse this with the optional remote API mode.
 
 ## Features
 
 - Six modes: General, Research, Writing, Study, Coding and Ideas.
-- Local conversation history with search, switching and deletion.
-- Optional OpenAI-compatible chat endpoint and custom model name.
+- Conversation history with search, switching and deletion.
+- On-device AI model that requires no API key.
+- Optional OpenAI-compatible chat endpoint for users who already have one.
 - Utility commands: /help, /time, /date, /calc, /outline, /flashcards, /research and /focus.
 - Research discovery links for Google Scholar, OpenAlex, Crossref, arXiv, PubMed and Semantic Scholar.
 - Notes library with create, edit, search and save-response actions.
@@ -18,29 +32,27 @@
 - Markdown chat export and JSON workspace backup/restore.
 - Dark/light theme, responsive layout and keyboard shortcuts.
 
+## Optional remote API mode
+
+The app also supports an OpenAI-compatible endpoint in Settings & data. This is optional; it is not needed for the on-device model. Do not paste API keys into GitHub, commits, URLs or public files. Browser-side keys can be exposed to anyone with access to browser developer tools. A public/shared deployment should use a protected server-side proxy. Some providers may charge for API usage and may block browser calls through CORS.
+
 ## Publish with GitHub Pages
 
-1. Open repository Settings → Pages.
-2. Under Build and deployment, choose Deploy from a branch.
-3. Select branch main and folder /(root), then save.
-4. Open the Pages URL shown in Settings after publishing finishes.
+This repository is published through GitHub Pages from the main branch. If publishing needs to be reconfigured, open Settings → Pages, choose Deploy from a branch, select main and /(root), then save.
 
-Expected URL: https://pritidipadas.github.io/cnextjs-ai-chatbot/
-
-## Connect a model
-
-Open Settings & data. Enter an OpenAI-compatible API base URL, model identifier and your own API key, then select Connect model. The key is stored in browser session storage and cleared when the browser session ends.
-
-The default endpoint is https://api.openai.com/v1 and the example model field is gpt-4o-mini.
-
-**Security:** this is a static client-side app. A key entered in the browser may be visible to someone with access to its developer tools. Never embed a secret key in source code, commits or URLs. For shared/public use, configure a private server-side proxy with authentication, rate limits and spending limits. Some providers block browser requests through CORS.
+App URL: https://pritidipadas.github.io/cnextjs-ai-chatbot/
 
 ## Privacy and limitations
 
-Conversations and notes are stored in this browser's local storage and are not synced across devices. The app has no analytics, user accounts or hosted database. Local mode provides utility commands and workspace tools; open-ended language-model responses require a model connection. Attached files are read as text in the browser and added to the next model request. Always verify research sources and citations at the original publisher.
+- Conversations and notes are stored in this browser's local storage and are not synced across devices.
+- The app has no analytics, user accounts or hosted database.
+- On-device model inference runs in the browser after model files have been downloaded.
+- Optional remote API mode sends prompts to the configured provider.
+- Attached files are read as text in the browser and added to the next model request.
+- Research links open external services. Verify publications, methods, data and citations at the original source.
 
 ## Technology
 
-Vanilla HTML, CSS and JavaScript · Web Storage · Fetch API · Service Worker · Web App Manifest.
+Vanilla HTML, CSS and JavaScript · WebLLM · WebGPU · Web Storage · Fetch API · Service Worker · Web App Manifest.
 
 Built for **Pritidipa Das** · [@PRITIDIPADAS](https://github.com/PRITIDIPADAS).
