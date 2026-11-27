@@ -24,7 +24,7 @@ The first run downloads model files from the model host and browser CDN. After t
 - On-device AI model that requires no API key.
 - Optional OpenAI-compatible chat endpoint for users who already have one.
 - Utility commands: /help, /time, /date, /calc, /outline, /flashcards, /research and /focus.
-- Research discovery links for Google Scholar, OpenAlex, Crossref, arXiv, PubMed and Semantic Scholar.
+- Research desk with live no-key searches of Crossref and Europe PMC, plus discovery links to Google Scholar, OpenAlex, arXiv, PubMed and Semantic Scholar.
 - Notes library with create, edit, search and save-response actions.
 - Text, Markdown, CSV, JSON and source-code file context.
 - Focus timer with 25-minute work, 5-minute break and 15-minute break.
@@ -32,9 +32,13 @@ The first run downloads model files from the model host and browser CDN. After t
 - Markdown chat export and JSON workspace backup/restore.
 - Dark/light theme, responsive layout and keyboard shortcuts.
 
+## Free research API search (no key)
+
+The Research desk can search Crossref and Europe PMC directly from the browser. These public scholarly metadata APIs do not require an API key or payment. They return publication records and links; they are not hosted AI chat models and do not generate assistant responses. Search availability depends on each service and your network.
+
 ## Optional remote API mode
 
-The app also supports an OpenAI-compatible endpoint in Settings & data. This is optional; it is not needed for the on-device model. Do not paste API keys into GitHub, commits, URLs or public files. Browser-side keys can be exposed to anyone with access to browser developer tools. A public/shared deployment should use a protected server-side proxy. Some providers may charge for API usage and may block browser calls through CORS.
+The app retains a generic OpenAI-compatible endpoint for users who are eligible under the provider's terms. This is optional and is not needed for the on-device model or the no-key literature search. Some hosted AI API services require account holders to be at least 18, so check the current provider terms and do not create or use an account unless you meet its eligibility requirements. Never paste API keys into GitHub, commits, URLs or public files. Browser-side keys can be exposed to anyone with access to browser developer tools. A public/shared deployment should use a protected server-side proxy. Free quotas, where offered, can change or be unavailable; no shared or borrowed keys are included in this repository.
 
 ## Publish with GitHub Pages
 
