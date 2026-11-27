@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a58dff"/><stop offset="1" stop-color="#5bd9d0"/></linearGradient></defs><rect width="128" height="128" rx="34" fill="#111421"/><rect x="8" y="8" width="112" height="112" rx="29" fill="url(#g)"/><path d="M35 39h58M64 39v50M42 89h44" stroke="#111421" stroke-width="9" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#f4f1e9"/>
+  <circle cx="64" cy="64" r="48" fill="none" stroke="#315c49" stroke-width="2"/>
+  <circle cx="64" cy="64" r="41" fill="#315c49"/>
+  <text x="64" y="76" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" letter-spacing="-3" fill="#fbfaf6">PD</text>
+  <circle cx="100" cy="27" r="4" fill="#b18a55"/>
+</svg>
