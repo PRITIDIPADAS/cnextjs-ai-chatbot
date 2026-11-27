@@ -4,14 +4,16 @@
 
 [Open the app](https://pritidipadas.github.io/cnextjs-ai-chatbot/) · [Source code](https://github.com/PRITIDIPADAS/cnextjs-ai-chatbot)
 
-## Start using the AI without an API key
+## Choose private AI first
 
 1. Open the app using the link above.
-2. Select **Load free AI on this device** on the home screen.
-3. Let the model download once. The smallest model is estimated to need about 376 MB of graphics memory; the first download may take a while.
-4. When it says **AI is ready**, return to Chat workspace and send a message.
+2. On the home screen, the first card is **Private, on-device**. Select **Load & use private AI**.
+3. Allow the model to download and initialise once. It is estimated to need about 376 MB of graphics memory; the first download may take a while.
+4. The app switches to private mode when loading completes. Prompts are then processed in your browser on your device.
 
-No API account, API key, paid credits or separate model-provider account is needed for this on-device option. It requires a WebGPU-compatible browser and device. Recent Chrome or Edge on a supported computer is recommended. If WebGPU is unavailable, the local model cannot run on that device.
+The **Private / Cloud** switch stays visible in the top bar, so visitors can change modes from any screen. A visitor's choice is remembered on that browser. If private mode was selected, the app loads the local model again on their next visit. The cloud route remains the default for new visitors, but it is always possible to choose private mode.
+
+No API account, API key, paid credits or separate model-provider account is needed for the on-device option. It requires a WebGPU-compatible browser and device. Recent Chrome or Edge on a supported computer is recommended. If WebGPU is unavailable, the local model cannot run on that device.
 
 The public site enables **Free cloud AI by default for every visitor**. Nobody has to add an API key or press an enable button. The setting can be turned off separately in each visitor's browser. It sends prompts to the public [llmfaucet gateway](https://github.com/llmfaucet/llmfaucet), which says it routes among several publicly available anonymous/keyless capacity sources. Select `auto:smart` for stronger-reasoning routes, `auto:coding` for coding, `auto:fast` for speed, or `auto` for balanced routing. The gateway's documentation currently lists 20 anonymous requests per day per IP address; this is a per-visitor-network limit, not a pooled allowance guaranteed by this website. The service is experimental, upstream capacity can change, and its API compatibility table still marks chat completions as in progress. Prompts and attached text are sent outside your browser to the gateway and selected upstream provider. Do not send sensitive or confidential information. The app falls back to the on-device model only when it has already been loaded. This mode uses no personal API key and is not guaranteed to be available.
 
@@ -54,7 +56,8 @@ App URL: https://pritidipadas.github.io/cnextjs-ai-chatbot/
 
 - Conversations and notes are stored in this browser's local storage and are not synced across devices.
 - The app has no analytics, user accounts or hosted database.
-- On-device model inference runs in the browser after model files have been downloaded.
+- In private mode, on-device model inference runs in the browser after model files have been downloaded. The Private / Cloud choice is remembered on that device.
+- In cloud mode, prompts and any attached file text are sent to the shared third-party gateway and its selected upstream provider.
 - Optional remote API mode sends prompts to the configured provider.
 - Attached files are read as text in the browser and added to the next model request.
 - Research links open external services. Verify publications, methods, data and citations at the original source.
