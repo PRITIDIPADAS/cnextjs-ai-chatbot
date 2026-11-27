@@ -389,7 +389,7 @@ $("connect").onclick=()=>{let endpoint=$("endpoint").value.trim().replace(/\/+$/
 $("backup").onclick=()=>saveFile("pritidipa-workspace.json",JSON.stringify({chats,notes},null,2),"application/json");$("import").onchange=function(){let f=this.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.chats)||!Array.isArray(d.notes))throw Error();chats=d.chats;notes=d.notes;current=chats[0]?.id||null;persist();render();drawNotes();toast("Backup imported")}catch(e){toast("Invalid backup")}};r.readAsText(f)};
 $("clear").onclick=()=>{if(!confirm("Clear chats and notes saved in this browser?"))return;chats=[];notes=[];localStorage.removeItem(K);localStorage.removeItem(N);newChat();drawNotes()};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){$("filter").focus();e.preventDefault()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="n")newChat()});
-if(!current){let c={id:id(),title:"Welcome",mode:"General",messages:[]};chats.unshift(c);current=c.id;persist()}if(MODES.includes(active()?.mode))mode=active().mode;loadSettings();render();drawHomeAI();drawNotes();links();drawTimer();
+if(!current){let c={id:id(),title:"Welcome",mode:"General",messages:[]};chats.unshift(c);current=c.id;persist()}if(MODES.includes(active()?.mode))mode=active().mode;loadSettings();render();drawHomeAI();drawNotes();links();drawTimer();if(!cloudAI)loadLocalAI();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 })();
 </script></body></html>
