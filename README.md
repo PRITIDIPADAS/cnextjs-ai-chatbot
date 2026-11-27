@@ -13,6 +13,8 @@
 
 No API account, API key, paid credits or separate model-provider account is needed for this on-device option. It requires a WebGPU-compatible browser and device. Recent Chrome or Edge on a supported computer is recommended. If WebGPU is unavailable, the local model cannot run on that device.
 
+The app also offers an optional **Free cloud AI** setting. It sends prompts to the public [llmfaucet gateway](https://github.com/llmfaucet/llmfaucet), which says it routes among several publicly available anonymous/keyless capacity sources. Select `auto:smart` for stronger-reasoning routes, `auto:coding` for coding, `auto:fast` for speed, or `auto` for balanced routing. The gateway's own documentation describes the service as experimental, gives anonymous users a limited daily allowance, and says availability can change. Its chat endpoint is listed as in progress in its API compatibility table, so the app treats it as best-effort and falls back to the on-device model only when that model has already been loaded. Prompts and attached text are sent outside your browser to the gateway and selected upstream provider. Do not send sensitive or confidential information. This mode does not use a personal API key and is not guaranteed to be available.
+
 The built-in model is **SmolLM2 360M Instruct** through [WebLLM](https://github.com/mlc-ai/web-llm). It is deliberately small so it can run in a browser. Its answers are much less capable than large hosted models, and it may make mistakes. It is suitable for short general tasks, basic explanations and drafting, not high-stakes decisions or unsupervised research. Verify facts and citations independently.
 
 The first run downloads model files from the model host and browser CDN. After that, WebLLM caches the model in browser storage where supported. Chat prompts and model inference stay in the browser when using the on-device model; do not confuse this with the optional remote API mode.
@@ -22,6 +24,7 @@ The first run downloads model files from the model host and browser CDN. After t
 - Six modes: General, Research, Writing, Study, Coding and Ideas.
 - Conversation history with search, switching and deletion.
 - On-device AI model that requires no API key.
+- Optional experimental no-key cloud AI mode through the public llmfaucet gateway, with balanced, smart, coding and fast routing selectors plus local-model fallback.
 - Optional OpenAI-compatible chat endpoint for users who already have one.
 - Utility commands: /help, /time, /date, /calc, /outline, /flashcards, /research and /focus.
 - Research desk with live no-key searches of Crossref and Europe PMC, plus discovery links to Google Scholar, OpenAlex, arXiv, PubMed and Semantic Scholar.
