@@ -3,8 +3,8 @@
   "short_name": "Pritidipa Das",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0d0f18",
-  "theme_color": "#10121d",
+  "background_color": "#f4f1e9",
+  "theme_color": "#f4f1e9",
   "icons": [
     {
       "src": "./icon.svg",
