@@ -54,7 +54,7 @@ App URL: https://pritidipadas.github.io/cnextjs-ai-chatbot/
 
 ## Privacy and limitations
 
-- Conversations and notes are stored in this browser's local storage and are not synced across devices.
+- Conversations and notes are stored in this browser profile’s local storage, are not synced across devices, and are not encrypted by this app.
 - The app has no analytics, user accounts or hosted database.
 - In private mode, on-device model inference runs in the browser after model files have been downloaded. The Private / Cloud choice is remembered on that device.
 - In cloud mode, prompts and attached file text are sent to OVHcloud, llmfaucet or AI Horde, whichever provider answers.
@@ -65,5 +65,7 @@ App URL: https://pritidipadas.github.io/cnextjs-ai-chatbot/
 ## Technology
 
 Vanilla HTML, CSS and JavaScript · WebLLM · WebGPU · Web Storage · Fetch API · Service Worker · Web App Manifest.
+
+Run `node scripts/validate.mjs` with Node.js 22 or newer to check the inline JavaScript syntax, web app manifest, service-worker assets and configured Kilo routes. The script has no third-party dependencies.
 
 Built for **Pritidipa Das** · [@PRITIDIPADAS](https://github.com/PRITIDIPADAS).
