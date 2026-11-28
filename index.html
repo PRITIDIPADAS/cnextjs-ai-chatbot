@@ -214,10 +214,13 @@ progress{accent-color:var(--green)}
 "use strict";
 const $=id=>document.getElementById(id),K="pd-chats-v1",N="pd-notes-v1",MODES=["General","Research","Writing","Study","Coding","Ideas"],LOCAL_MODEL_ID="SmolLM2-360M-Instruct-q4f16_1-MLC",LOCAL_FALLBACK_MODEL_ID="SmolLM2-360M-Instruct-q4f32_1-MLC",LOCAL_LOW_MEMORY_MODEL_ID="SmolLM2-135M-Instruct-q0f32-MLC";
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const storageGet=(area,key)=>{try{return (area==="session"?window.sessionStorage:window.localStorage).getItem(key)}catch(e){return null}};
+const storageSet=(area,key,value)=>{try{(area==="session"?window.sessionStorage:window.localStorage).setItem(key,value);return true}catch(e){return false}};
+const storageRemove=(area,key)=>{try{(area==="session"?window.sessionStorage:window.localStorage).removeItem(key);return true}catch(e){return false}};
 const sanitizeChats=value=>Array.isArray(value)?value.filter(c=>c&&typeof c==="object").map((c,i)=>({id:String(c.id||"recovered-chat-"+i),title:String(c.title||"Untitled conversation"),mode:MODES.includes(c.mode)?c.mode:"General",messages:Array.isArray(c.messages)?c.messages.filter(m=>m&&typeof m==="object"&&(m.role==="user"||m.role==="assistant")).map(m=>({role:m.role,content:String(m.content??""),time:Number.isFinite(Number(m.time))?Number(m.time):Date.now()})):[],updated:Number.isFinite(Number(c.updated))?Number(c.updated):Date.now()})):[];
 const sanitizeNotes=value=>Array.isArray(value)?value.filter(n=>n&&typeof n==="object").map((n,i)=>({id:String(n.id||"recovered-note-"+i),title:String(n.title||"Untitled note"),body:String(n.body??"")})):[];
-let chats=sanitizeChats(read(K,[])),notes=sanitizeNotes(read(N,[])),current=chats[0]?.id||null,mode="General",fileText="",fileName="",edit=null,seconds=1500,total=1500,timer=null,running=false,kind="focus",recognition=null,localEngine=null,localEngineLoading=false,localAIError="",cloudAI=false,cloudAIError="",cloudAIProvider="",customAI=false,cloudModel="auto:smart",api={endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"};
-try{api.endpoint=sessionStorage.getItem("pd_endpoint")||api.endpoint;api.model=sessionStorage.getItem("pd_model")||api.model;const savedAiMode=localStorage.getItem("pd-ai-mode");customAI=savedAiMode==="custom"&&!!sessionStorage.getItem("pd_key");cloudAI=savedAiMode==="cloud"&&!customAI;cloudModel=sessionStorage.getItem("pd_cloud_model")||cloudModel}catch(e){}
+let chats=sanitizeChats(read(K,[])),notes=sanitizeNotes(read(N,[])),current=chats[0]?.id||null,mode="General",fileText="",fileName="",edit=null,seconds=1500,total=1500,timer=null,running=false,kind="focus",recognition=null,localEngine=null,localEngineLoading=false,localAIError="",cloudAI=false,cloudAIError="",cloudAIProvider="",customAI=false,customApiKey="",cloudModel="auto:smart",api={endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"};
+api.endpoint=storageGet("session","pd_endpoint")||api.endpoint;api.model=storageGet("session","pd_model")||api.model;const savedAiMode=storageGet("local","pd-ai-mode");customApiKey=storageGet("session","pd_key")||"";customAI=savedAiMode==="custom"&&!!customApiKey;cloudAI=savedAiMode==="cloud"&&!customAI;cloudModel=storageGet("session","pd_cloud_model")||cloudModel;
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),active=()=>chats.find(c=>c.id===current);
 function persist(){try{localStorage.setItem(K,JSON.stringify(chats));localStorage.setItem(N,JSON.stringify(notes));return true}catch(error){toast("Browser storage is full or unavailable. Export a backup and clear space; this session can continue, but changes may not persist.");return false}}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.remove("show"),2100)}
@@ -314,9 +317,9 @@ if(!localEngine)return null;
 const result=await localEngine.chat.completions.create({messages:fullMessages,temperature:.65,max_tokens:700});
 return result.choices?.[0]?.message?.content||null;
 }
-async function requestChat(endpoint,body,headers,label){
+async function requestChat(endpoint,body,headers,label,timeoutMs=30000){
 const controller=new AbortController();
-const timeoutId=setTimeout(()=>controller.abort(),30000);
+const timeoutId=setTimeout(()=>controller.abort(),timeoutMs);
 try{
 const response=await fetch(endpoint,{
 method:"POST",
@@ -346,7 +349,7 @@ clearTimeout(timeoutId);
 }
 }
 if(customAI){
-const key=sessionStorage.getItem("pd_key");
+const key=customApiKey||storageGet("session","pd_key");
 if(!key)throw Error("The custom API key is no longer available in this browser session. Reconnect it in Settings.");
 let base=api.endpoint;while(base.endsWith("/"))base=base.slice(0,-1);
 let url=base.endsWith("/chat/completions")?base:base+"/chat/completions";
@@ -355,12 +358,30 @@ return await requestChat(url,{model:api.model,messages:fullMessages,temperature:
 if(cloudAI){
 const providers=[
 {name:"OVHcloud Olala Mini",url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Olala-v1.0-mini-7A1B",headers:{"Content-Type":"application/json"}},
-{name:"llmfaucet",url:"https://api.llmfaucet.dev/v1/chat/completions",model:cloudModel,headers:{"Content-Type":"application/json","Authorization":"Bearer free"}}
+{name:"llmfaucet",url:"https://api.llmfaucet.dev/v1/chat/completions",model:cloudModel,headers:{"Content-Type":"application/json","Authorization":"Bearer free"}},
+{name:"AI Horde (anonymous community queue)",url:"https://oai.aihorde.net/v1/chat/completions",model:"",headers:{"Content-Type":"application/json","X-Title":"Pritidipa Das AI Workspace"},timeoutMs:60000}
 ];
 const failures=[];
 for(const provider of providers){
 try{
-const answer=await requestChat(provider.url,{model:provider.model,messages:fullMessages,temperature:.55,max_tokens:1100},provider.headers,provider.name);
+let model=provider.model,body;
+if(provider.name.startsWith("AI Horde")){
+const listController=new AbortController(),listTimeout=setTimeout(()=>listController.abort(),12000);
+let modelResponse;
+try{
+modelResponse=await fetch("https://oai.aihorde.net/v1/models",{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",headers:{Accept:"application/json"},signal:listController.signal});
+}finally{clearTimeout(listTimeout)}
+if(!modelResponse.ok)throw Error("model catalogue HTTP "+modelResponse.status);
+const catalogue=await modelResponse.json();
+const available=(catalogue.data||[]).filter(card=>Number(card?.x_horde?.workers||0)>0&&card.id);
+available.sort((a,b)=>Number(b.x_horde?.workers||0)-Number(a.x_horde?.workers||0)||Number(a.x_horde?.queued||0)-Number(b.x_horde?.queued||0));
+const modelIds=available.slice(0,5).map(card=>card.id);
+if(!modelIds.length)throw Error("no online community chat workers are currently listed");
+body={models:modelIds,messages:fullMessages,temperature:.65,max_tokens:128,horde:{availability_mode:"fail_fast",slow_workers:false,conformance:"best_effort"}};
+}else{
+body={model,messages:fullMessages,temperature:.55,max_tokens:1100};
+}
+const answer=await requestChat(provider.url,body,provider.headers,provider.name,provider.timeoutMs||30000);
 cloudAIError="";
 cloudAIProvider=provider.name;
 loadSettings();
@@ -472,7 +493,7 @@ button.disabled=false;button.textContent="Test provider connections";
 function drawNotes(){let box=$("notes"),q=$("notefilter").value.toLowerCase();box.innerHTML="";notes.filter(n=>(n.title+n.body).toLowerCase().includes(q)).forEach(n=>{let row=document.createElement("div"),txt=document.createElement("div"),b=document.createElement("b"),p=document.createElement("p"),editBtn=document.createElement("button"),del=document.createElement("button");row.className="note";b.textContent=n.title;p.textContent=n.body.slice(0,230);txt.append(b,p);editBtn.textContent="Edit";editBtn.onclick=()=>{edit=n.id;$("ntitle").value=n.title;$("nbody").value=n.body;$("editor").style.display="block"};del.textContent="×";del.onclick=()=>{notes=notes.filter(x=>x.id!==n.id);persist();drawNotes()};row.append(txt,editBtn,del);box.append(row)});if(!box.children.length)box.textContent="No notes yet."}
 function resetNote(){edit=null;$("ntitle").value="";$("nbody").value="";$("editor").style.display="none"}
 function loadSettings(){
-let on=!!sessionStorage.getItem("pd_key");
+let on=!!(customApiKey||storageGet("session","pd_key"));
 $("endpoint").value=api.endpoint;$("model").value=api.model;
 $("connectionhelp").textContent=on?"A separate API model is connected for this browser session.":"No personal API key is required for either the public cloud route or the private local model.";
 $("localAiStatus").textContent=localEngine?((cloudAI||customAI)?"Private model is ready. Select it to keep prompts on this device.":"Private AI is active. Prompts are processed in this browser."):(localEngineLoading?"Loading the private model…":(localAIError||"Not loaded. Chats and notes remain saved in this browser."));
@@ -488,7 +509,7 @@ cloudAI=choice==="cloud";
 cloudAIError="";
 cloudAIProvider="";
 customAI=false;
-try{localStorage.setItem("pd-ai-mode",choice);sessionStorage.setItem("pd_cloud_ai",cloudAI?"on":"off")}catch(e){}
+storageSet("local","pd-ai-mode",choice);storageSet("session","pd_cloud_ai",cloudAI?"on":"off");
 loadSettings();drawHomeAI();return true;
 }
 function drawHomeAI(){
@@ -507,7 +528,7 @@ $("status").textContent=cloudAI?"Shared cloud AI":customAI?"Custom API · Sessio
 function timerMode(k){kind=k;running=false;clearInterval(timer);timer=null;total=k==="focus"?1500:k==="short"?300:900;seconds=total;$("timerlabel").textContent=k==="focus"?"FOCUS SESSION":k==="short"?"SHORT BREAK":"LONG BREAK";document.querySelectorAll("[data-timer]").forEach(b=>b.classList.toggle("active",b.dataset.timer===k));drawTimer()}
 function drawTimer(){$("time").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");$("start").textContent=running?"Pause":"Start";$("ring").style.setProperty("--progress",((total-seconds)/total*100)+"%")}
 function startTimer(){if(running){clearInterval(timer);running=false}else{running=true;timer=setInterval(()=>{if(seconds>0){seconds--;drawTimer()}else{clearInterval(timer);running=false;drawTimer();toast("Session complete")}},1000)}drawTimer()}
-$("new").onclick=newChat;$("filter").oninput=drawHistory;$("menu").onclick=()=>$("side").classList.toggle("open");$("homePrivateAI").onclick=loadLocalAI;$("homeCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("testCloudProviders").onclick=testCloudProviders;$("quickPrivateAI").onclick=loadLocalAI;$("quickCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("loadLocalAI").onclick=loadLocalAI;$("enableCloudAI").onclick=()=>{cloudModel=$("cloudModel").value;sessionStorage.setItem("pd_cloud_model",cloudModel);setAIChoice("cloud");toast("Shared cloud AI selected")};$("disableCloudAI").onclick=loadLocalAI;$("cloudModel").onchange=()=>{cloudModel=$("cloudModel").value;sessionStorage.setItem("pd_cloud_model",cloudModel);if(cloudAI)toast("Backup model strategy updated")};
+$("new").onclick=newChat;$("filter").oninput=drawHistory;$("menu").onclick=()=>$("side").classList.toggle("open");$("homePrivateAI").onclick=loadLocalAI;$("homeCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("testCloudProviders").onclick=testCloudProviders;$("quickPrivateAI").onclick=loadLocalAI;$("quickCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("loadLocalAI").onclick=loadLocalAI;$("enableCloudAI").onclick=()=>{cloudModel=$("cloudModel").value;storageSet("session","pd_cloud_model",cloudModel);setAIChoice("cloud");toast("Shared cloud AI selected")};$("disableCloudAI").onclick=loadLocalAI;$("cloudModel").onchange=()=>{cloudModel=$("cloudModel").value;storageSet("session","pd_cloud_model",cloudModel);if(cloudAI)toast("Backup model strategy updated")};
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;if(active())active().mode=mode;persist();syncMode()});document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>$("prompt").value=b.dataset.prompt);
 $("send").onclick=send;$("prompt").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};$("export").onclick=exportChat;
 $("theme").onclick=()=>{let t=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=t;try{localStorage.setItem("pd-theme",t)}catch(e){toast("Theme changed for this session only")}};let theme=null;try{theme=localStorage.getItem("pd-theme")}catch(e){}if(theme)document.documentElement.dataset.theme=theme;
@@ -517,11 +538,11 @@ $("query").oninput=links;$("search").onclick=()=>{links();window.open($("scholar
 $("checklist").onclick=()=>copy("Research review checklist\n- Research question\n- Databases and search strings\n- Search date\n- Inclusion and exclusion criteria\n- Study design and population\n- Outcomes and measures\n- Bias and limitations\n- Synthesis method\n- Conflicts of interest\n- Reproducibility");
 $("addnote").onclick=()=>{$("editor").style.display="block";resetNote();$("editor").style.display="block"};$("cancelnote").onclick=resetNote;$("savenote").onclick=()=>{let title=$("ntitle").value.trim()||"Untitled note",body=$("nbody").value.trim();if(edit){let n=notes.find(x=>x.id===edit);if(n){n.title=title;n.body=body}}else notes.unshift({id:id(),title,body});persist();resetNote();drawNotes();toast("Note saved")};$("notefilter").oninput=drawNotes;
 document.querySelectorAll("[data-timer]").forEach(b=>b.onclick=()=>timerMode(b.dataset.timer));$("start").onclick=startTimer;$("reset").onclick=()=>{running=false;clearInterval(timer);timer=null;seconds=total;drawTimer()};$("skip").onclick=()=>timerMode(kind==="focus"?"short":"focus");$("saveintention").onclick=()=>{try{localStorage.setItem("pd-intention",$("intention").value);toast("Intention saved")}catch(e){toast("Browser storage is unavailable; this intention was not saved")}};try{$("intention").value=localStorage.getItem("pd-intention")||""}catch(e){$("intention").value=""}
-$("connect").onclick=()=>{let endpoint=$("endpoint").value.trim().replace(/\/+$/,""),model=$("model").value.trim(),key=$("key").value.trim();if(!/^https?:\/\//.test(endpoint)||!model||!key){toast("Enter endpoint, model and key");return}api={endpoint,model};sessionStorage.setItem("pd_key",key);sessionStorage.setItem("pd_endpoint",endpoint);sessionStorage.setItem("pd_model",model);customAI=true;cloudAI=false;localStorage.setItem("pd-ai-mode","custom");$("key").value="";loadSettings();drawHomeAI();toast("Custom API selected for this session")};$("disconnect").onclick=()=>{sessionStorage.removeItem("pd_key");customAI=false;setAIChoice(localEngine?"local":"cloud");loadSettings();toast("Disconnected")};
+$("connect").onclick=()=>{let endpoint=$("endpoint").value.trim().replace(/\/+$/,""),model=$("model").value.trim(),key=$("key").value.trim();if(!/^https?:\/\//.test(endpoint)||!model||!key){toast("Enter endpoint, model and key");return}api={endpoint,model};customApiKey=key;storageSet("session","pd_key",key);storageSet("session","pd_endpoint",endpoint);storageSet("session","pd_model",model);customAI=true;cloudAI=false;storageSet("local","pd-ai-mode","custom");$("key").value="";loadSettings();drawHomeAI();toast("Custom API selected for this tab")};$("disconnect").onclick=()=>{customApiKey="";storageRemove("session","pd_key");customAI=false;setAIChoice(localEngine?"local":"cloud");loadSettings();toast("Disconnected")};
 $("backup").onclick=()=>saveFile("pritidipa-workspace.json",JSON.stringify({chats,notes},null,2),"application/json");$("import").onchange=function(){let f=this.files?.[0];if(!f)return;if(f.size>5*1024*1024){toast("Backup is too large (maximum 5 MB)");this.value="";return}let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.chats)||!Array.isArray(d.notes))throw Error();chats=sanitizeChats(d.chats);notes=sanitizeNotes(d.notes);current=chats[0]?.id||null;persist();render();drawNotes();toast("Backup imported")}catch(e){toast("Invalid backup file")}};r.onerror=()=>toast("Could not read the backup file");r.readAsText(f)};
 $("clear").onclick=()=>{if(!confirm("Clear chats and notes saved in this browser?"))return;chats=[];notes=[];try{localStorage.removeItem(K);localStorage.removeItem(N)}catch(e){}newChat();drawNotes()};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){$("filter").focus();e.preventDefault()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="n")newChat()});
-if(!current){let c={id:id(),title:"Welcome",mode:"General",messages:[]};chats.unshift(c);current=c.id;persist()}if(MODES.includes(active()?.mode))mode=active().mode;loadSettings();render();drawHomeAI();drawNotes();links();drawTimer();if(localStorage.getItem("pd-ai-mode")==="local"&&!cloudAI&&!customAI)loadLocalAI();
+if(!current){let c={id:id(),title:"Welcome",mode:"General",messages:[]};chats.unshift(c);current=c.id;persist()}if(MODES.includes(active()?.mode))mode=active().mode;loadSettings();render();drawHomeAI();drawNotes();links();drawTimer();if(storageGet("local","pd-ai-mode")==="local"&&!cloudAI&&!customAI)loadLocalAI();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 })();
 </script></body></html>
