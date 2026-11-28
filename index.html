@@ -258,19 +258,19 @@ const cdnSources=[
 {name:"esm.run",load:()=>import("https://esm.run/@mlc-ai/web-llm")},
 {name:"jsDelivr",load:()=>import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm/+esm")}
 ];
-let webllm=null,cdnErrors=[];
+let localEngine=null,loadedModelId="",loadErrors=[];
 for(const source of cdnSources){
+let webllm=null;
 try{
 status.textContent="Loading WebLLM from "+source.name+"…";
 webllm=await source.load();
-break;
-}catch(error){cdnErrors.push(source.name+": "+(error?.message||String(error)))}
+}catch(error){
+loadErrors.push(source.name+" import: "+(error?.message||String(error)));
+continue;
 }
-if(!webllm)throw Error("Could not load the WebLLM engine from either CDN. "+cdnErrors.join(" | "));
-let modelErrors=[],loadedModelId="";
 for(const modelId of modelCandidates){
 try{
-status.textContent="Preparing "+modelId+"…";
+status.textContent="Preparing "+modelId+" using "+source.name+"…";
 $("homePrivateStatus").textContent=modelId===LOCAL_LOW_MEMORY_MODEL_ID?"Trying the smaller compatibility model…":supportsF16?"Using the compact q4f16 model.":"This GPU needs the q4f32 compatibility model.";
 localEngine=await webllm.CreateMLCEngine(modelId,{initProgressCallback:(p)=>{
 const label=p&&p.text?p.text:"Preparing model";
@@ -281,11 +281,13 @@ progress.value=Math.max(0,Math.min(100,percent));
 }});
 if(localEngine){loadedModelId=modelId;break}
 }catch(error){
-modelErrors.push(modelId+": "+(error?.message||String(error)));
+loadErrors.push(source.name+" / "+modelId+": "+(error?.message||String(error)));
 localEngine=null;
 }
 }
-if(!localEngine)throw Error("All compatible local model options failed. "+modelErrors.join(" | "));
+if(localEngine)break;
+}
+if(!localEngine)throw Error("All browser model loaders failed. "+loadErrors.join(" | "));
 $("homePrivateStatus").textContent="Loaded "+loadedModelId+". Prompts stay on this device.";
 
 progress.value=100;
@@ -381,7 +383,7 @@ const modelIds=available.slice(0,5).map(card=>card.id);
 if(!modelIds.length)throw Error("no online community chat workers are currently listed");
 body={models:modelIds,messages:fullMessages,temperature:.65,max_tokens:128,horde:{availability_mode:"fail_fast",conformance:"best_effort"}};
 }else{
-body={model,messages:fullMessages,temperature:.55,max_tokens:1100};
+body={model,messages:fullMessages,temperature:.55,max_tokens:provider.name==="llmfaucet"?900:1100};
 }
 const answer=await requestChat(provider.url,body,provider.headers,provider.name,provider.timeoutMs||30000);
 cloudAIError="";
