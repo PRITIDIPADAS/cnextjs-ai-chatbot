@@ -15,7 +15,7 @@ The **Private / Cloud** switch stays visible in the top bar, so visitors can cha
 
 No API account, API key, paid credits or separate model-provider account is needed for the on-device option. It requires a WebGPU-compatible browser and device. Recent Chrome or Edge on a supported computer is recommended. If WebGPU is unavailable, the local model cannot run on that device.
 
-Optional shared cloud AI uses automatic provider fallback. It first tries **OVHcloud AI Endpoints' Olala-v1.0-mini-7A1B** model, which is listed as free in OVHcloud's catalogue and can be called anonymously without an API key at a published limit of 2 requests per minute per visitor IP and model. If that route is unavailable, rate-limited or blocked by the browser, the app tries the existing [llmfaucet gateway](https://github.com/llmfaucet/llmfaucet), an experimental shared service whose chat-completions compatibility and upstream capacity are not guaranteed. Neither service is guaranteed to be online. Prompts and attached text are sent outside your browser to whichever provider answers. Do not send sensitive or confidential information. If both cloud routes fail, the app can use the on-device model if it has already been loaded.
+Optional shared cloud AI uses automatic provider fallback. It first tries **OVHcloud AI Endpoints' Olala-v1.0-mini-7A1B** model, listed as free and available anonymously without an API key at 2 requests per minute per visitor IP and model. If that fails, it tries [llmfaucet](https://github.com/llmfaucet/llmfaucet), an experimental shared gateway. As a third fallback it uses [AI Horde](https://haidra-org.github.io/AI-Horde/), a free volunteer-run service with an OpenAI-compatible browser endpoint and anonymous access. AI Horde checks its live worker catalogue and fails fast when the queue is predicted to be unavailable, but anonymous requests have the lowest priority and may be slower. None of the services is guaranteed to be online. Prompts and attached text are sent outside your browser to whichever provider answers. Do not send sensitive or confidential information. If all cloud routes fail, the app can use the on-device model if it has already been loaded.
 
 The built-in model is **SmolLM2 Instruct** through [WebLLM](https://github.com/mlc-ai/web-llm): normally the 360M model, with a smaller 135M fallback for devices that cannot initialise the larger variant. It is deliberately small so it can run in a browser. Its answers are much less capable than large hosted models, and it may make mistakes. It is suitable for short general tasks, basic explanations and drafting, not high-stakes decisions or unsupervised research. Verify facts and citations independently.
 
@@ -27,7 +27,7 @@ The first run downloads model files from the model host and browser CDN. After t
 - Conversation history with search, switching and deletion.
 - On-device AI model that requires no API key.
 - Private mode is selected by default for new visitors. The model download starts only after they choose to load it.
-- Optional no-key cloud AI with automatic fallback: OVHcloud Olala Mini first, then the experimental llmfaucet gateway. The llmfaucet routing selector applies to the backup route only; availability is not guaranteed.
+- Optional no-key cloud AI with automatic fallback: OVHcloud Olala Mini, experimental llmfaucet, then anonymous AI Horde community workers. The llmfaucet routing selector applies to its route only; availability and queue speed are not guaranteed.
 - Optional OpenAI-compatible chat endpoint for users who already have one.
 - Utility commands: /help, /time, /date, /calc, /outline, /flashcards, /research and /focus.
 - Research desk with live no-key searches of Crossref and Europe PMC, plus discovery links to Google Scholar, OpenAlex, arXiv, PubMed and Semantic Scholar.
@@ -57,7 +57,7 @@ App URL: https://pritidipadas.github.io/cnextjs-ai-chatbot/
 - Conversations and notes are stored in this browser's local storage and are not synced across devices.
 - The app has no analytics, user accounts or hosted database.
 - In private mode, on-device model inference runs in the browser after model files have been downloaded. The Private / Cloud choice is remembered on that device.
-- In cloud mode, prompts and attached file text are sent to OVHcloud or llmfaucet, whichever provider answers.
+- In cloud mode, prompts and attached file text are sent to OVHcloud, llmfaucet or AI Horde, whichever provider answers.
 - Optional remote API mode sends prompts to the configured provider.
 - Attached files are read as text in the browser and added to the next model request.
 - Research links open external services. Verify publications, methods, data and citations at the original source.
