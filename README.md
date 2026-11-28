@@ -15,7 +15,7 @@ The **Private / Cloud** switch stays visible in the top bar, so visitors can cha
 
 No API account, API key, paid credits or separate model-provider account is needed for the on-device option. It requires a WebGPU-compatible browser and device. Recent Chrome or Edge on a supported computer is recommended. If WebGPU is unavailable, the local model cannot run on that device.
 
-Optional shared cloud AI uses the public [llmfaucet gateway](https://github.com/llmfaucet/llmfaucet). It requires no personal API key, but it is experimental and may be unavailable. The gateway repository currently lists `POST /v1/chat/completions` as in progress, and upstream capacity can change. Anonymous request limits are enforced per visitor IP by the gateway; they are not pooled or guaranteed by this website. Prompts and attached text are sent outside your browser to the gateway and selected upstream provider. Do not send sensitive or confidential information. If the gateway cannot be reached, the app reports that separately and can use the on-device model when it has already been loaded.
+Optional shared cloud AI uses automatic provider fallback. It first tries **OVHcloud AI Endpoints' Olala-v1.0-mini-7A1B** model, which is listed as free in OVHcloud's catalogue and can be called anonymously without an API key at a published limit of 2 requests per minute per visitor IP and model. If that route is unavailable, rate-limited or blocked by the browser, the app tries the existing [llmfaucet gateway](https://github.com/llmfaucet/llmfaucet), an experimental shared service whose chat-completions compatibility and upstream capacity are not guaranteed. Neither service is guaranteed to be online. Prompts and attached text are sent outside your browser to whichever provider answers. Do not send sensitive or confidential information. If both cloud routes fail, the app can use the on-device model if it has already been loaded.
 
 The built-in model is **SmolLM2 360M Instruct** through [WebLLM](https://github.com/mlc-ai/web-llm). It is deliberately small so it can run in a browser. Its answers are much less capable than large hosted models, and it may make mistakes. It is suitable for short general tasks, basic explanations and drafting, not high-stakes decisions or unsupervised research. Verify facts and citations independently.
 
@@ -27,7 +27,7 @@ The first run downloads model files from the model host and browser CDN. After t
 - Conversation history with search, switching and deletion.
 - On-device AI model that requires no API key.
 - Private mode is selected by default for new visitors. The model download starts only after they choose to load it.
-- Optional experimental no-key cloud AI through the public llmfaucet gateway, with balanced, smart, coding and fast routing selectors; availability is not guaranteed.
+- Optional no-key cloud AI with automatic fallback: OVHcloud Olala Mini first, then the experimental llmfaucet gateway. The llmfaucet routing selector applies to the backup route only; availability is not guaranteed.
 - Optional OpenAI-compatible chat endpoint for users who already have one.
 - Utility commands: /help, /time, /date, /calc, /outline, /flashcards, /research and /focus.
 - Research desk with live no-key searches of Crossref and Europe PMC, plus discovery links to Google Scholar, OpenAlex, arXiv, PubMed and Semantic Scholar.
@@ -57,7 +57,7 @@ App URL: https://pritidipadas.github.io/cnextjs-ai-chatbot/
 - Conversations and notes are stored in this browser's local storage and are not synced across devices.
 - The app has no analytics, user accounts or hosted database.
 - In private mode, on-device model inference runs in the browser after model files have been downloaded. The Private / Cloud choice is remembered on that device.
-- In cloud mode, prompts and any attached file text are sent to the shared third-party gateway and its selected upstream provider.
+- In cloud mode, prompts and attached file text are sent to OVHcloud or llmfaucet, whichever provider answers.
 - Optional remote API mode sends prompts to the configured provider.
 - Attached files are read as text in the browser and added to the next model request.
 - Research links open external services. Verify publications, methods, data and citations at the original source.
