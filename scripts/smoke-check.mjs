@@ -33,7 +33,7 @@ for (const required of [
   "SmolLM2-135M-Instruct-q0f32-MLC",
   "new AbortController()",
 ]) {
-  assert.ok(html.includes(required), \`Missing required application feature: \${required}\`);
+  assert.ok(html.includes(required), "Missing required application feature: " + required);
 }
 
 assert.ok(manifest.name, "Web app manifest must have a name");
