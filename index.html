@@ -341,7 +341,7 @@ const answer=typeof raw==="string"?raw:Array.isArray(raw)?raw.map(part=>typeof p
 if(!answer.trim())throw Error("The provider returned no assistant text.");
 return answer.trim();
 }catch(error){
-if(error?.name==="AbortError")throw Error("Request timed out after 30 seconds.");
+if(error?.name==="AbortError")throw Error("Request timed out after "+Math.round(timeoutMs/1000)+" seconds.");
 if(error instanceof TypeError)throw Error("Network/CORS failure: "+error.message);
 throw error;
 }finally{
@@ -377,7 +377,7 @@ const available=(catalogue.data||[]).filter(card=>Number(card?.x_horde?.workers|
 available.sort((a,b)=>Number(b.x_horde?.workers||0)-Number(a.x_horde?.workers||0)||Number(a.x_horde?.queued||0)-Number(b.x_horde?.queued||0));
 const modelIds=available.slice(0,5).map(card=>card.id);
 if(!modelIds.length)throw Error("no online community chat workers are currently listed");
-body={models:modelIds,messages:fullMessages,temperature:.65,max_tokens:128,horde:{availability_mode:"fail_fast",slow_workers:false,conformance:"best_effort"}};
+body={models:modelIds,messages:fullMessages,temperature:.65,max_tokens:128,horde:{availability_mode:"fail_fast",conformance:"best_effort"}};
 }else{
 body={model,messages:fullMessages,temperature:.55,max_tokens:1100};
 }
@@ -396,9 +396,9 @@ cloudAIError="No free cloud provider responded. "+failureSummary;
 loadSettings();
 if(localEngine){
 const backup=await askLocal();
-return "Both free cloud routes were unavailable, so I used your on-device model instead.\n\n"+backup;
+return "All three free cloud routes were unavailable, so I used your on-device model instead.\n\n"+backup;
 }
-throw Error("Neither free cloud provider could answer. "+failureSummary+". Your message is saved. Try again later, or switch to Private and load the on-device model.");
+throw Error("None of the three free cloud providers could answer. "+failureSummary+". Your message is saved. Try again later, or switch to Private and load the on-device model.");
 }
 if(localEngine)return await askLocal();
 return null;
