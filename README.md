@@ -8,7 +8,7 @@
 
 1. Open the app using the link above.
 2. New visitors start in **Private, on-device** mode. On the home screen, select **Load & use private AI** to begin the one-time model download.
-3. The app checks the GPU's WebGPU features before choosing a compatible model. Supported GPUs use SmolLM2 360M q4f16 (about 376 MB of graphics memory); GPUs without `shader-f16` use the q4f32 compatibility variant (about 580 MB).
+3. The app checks the GPU's WebGPU features before choosing a compatible model. It tries SmolLM2 360M q4f16 (about 376 MB) when supported, otherwise q4f32 (about 580 MB). If that model cannot be initialised, it also tries the smaller SmolLM2 135M q0f32 variant (about 360 MB).
 4. When loading completes, prompts are processed in the browser on your device. The browser caches model files where supported, so later visits can initialise from the cache.
 
 The **Private / Cloud** switch stays visible in the top bar, so visitors can change modes from any screen. A visitor's choice is remembered in that browser. If private mode was selected, the app reloads the local model on their next visit. Cloud mode is optional and must be selected by the visitor; the shared gateway can be temporarily unavailable.
