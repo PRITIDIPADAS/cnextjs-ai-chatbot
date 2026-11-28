@@ -212,10 +212,10 @@ progress{accent-color:var(--green)}
 <script>
 (function(){
 "use strict";
-const $=id=>document.getElementById(id),K="pd-chats-v1",N="pd-notes-v1",MODES=["General","Research","Writing","Study","Coding","Ideas"],LOCAL_MODEL_ID="SmolLM2-360M-Instruct-q4f16_1-MLC";
+const $=id=>document.getElementById(id),K="pd-chats-v1",N="pd-notes-v1",MODES=["General","Research","Writing","Study","Coding","Ideas"],LOCAL_MODEL_ID="SmolLM2-360M-Instruct-q4f16_1-MLC",LOCAL_FALLBACK_MODEL_ID="SmolLM2-360M-Instruct-q4f32_1-MLC";
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-let chats=read(K,[]),notes=read(N,[]),current=chats[0]?.id||null,mode="General",fileText="",fileName="",edit=null,seconds=1500,total=1500,timer=null,running=false,kind="focus",recognition=null,localEngine=null,localEngineLoading=false,localAIError="",cloudAI=false,customAI=false,cloudModel="auto:smart",api={endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"};
-try{api.endpoint=sessionStorage.getItem("pd_endpoint")||api.endpoint;api.model=sessionStorage.getItem("pd_model")||api.model;const savedAiMode=localStorage.getItem("pd-ai-mode");customAI=savedAiMode==="custom"&&!!sessionStorage.getItem("pd_key");cloudAI=savedAiMode==="local"?false:(savedAiMode==="custom"?!customAI:true);cloudModel=sessionStorage.getItem("pd_cloud_model")||cloudModel}catch(e){}
+let chats=read(K,[]),notes=read(N,[]),current=chats[0]?.id||null,mode="General",fileText="",fileName="",edit=null,seconds=1500,total=1500,timer=null,running=false,kind="focus",recognition=null,localEngine=null,localEngineLoading=false,localAIError="",cloudAI=false,cloudAIError="",customAI=false,cloudModel="auto:smart",api={endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"};
+try{api.endpoint=sessionStorage.getItem("pd_endpoint")||api.endpoint;api.model=sessionStorage.getItem("pd_model")||api.model;const savedAiMode=localStorage.getItem("pd-ai-mode");customAI=savedAiMode==="custom"&&!!sessionStorage.getItem("pd_key");cloudAI=savedAiMode==="cloud"&&!customAI;cloudModel=sessionStorage.getItem("pd_cloud_model")||cloudModel}catch(e){}
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),active=()=>chats.find(c=>c.id===current);
 function persist(){localStorage.setItem(K,JSON.stringify(chats));localStorage.setItem(N,JSON.stringify(notes))}
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.remove("show"),2100)}
@@ -247,9 +247,11 @@ localEngineLoading=true;button.disabled=true;button.textContent="Loading model�
 try{
 const adapter=await navigator.gpu.requestAdapter();
 if(!adapter)throw new Error("No compatible graphics adapter was found. Try Chrome or Edge on a computer with graphics acceleration.");
-status.textContent="Loading the AI engine…";
+const selectedModelId=adapter.features?.has("shader-f16")?LOCAL_MODEL_ID:LOCAL_FALLBACK_MODEL_ID;
+status.textContent="Loading "+selectedModelId+"…";
+$("homePrivateStatus").textContent=adapter.features?.has("shader-f16")?"Using the compact 376 MB graphics-memory model.":"This GPU does not report shader-f16; using the compatible q4f32 model (about 580 MB graphics memory).";
 const webllm=await import("https://esm.run/@mlc-ai/web-llm");
-localEngine=await webllm.CreateMLCEngine(LOCAL_MODEL_ID,{initProgressCallback:(p)=>{
+localEngine=await webllm.CreateMLCEngine(selectedModelId,{initProgressCallback:(p)=>{
 const label=p&&p.text?p.text:"Preparing model";
 const percent=p&&typeof p.progress==="number"?Math.round(p.progress*100):0;
 status.textContent=label+(percent?" · "+percent+"%":"");
@@ -299,15 +301,25 @@ if(!response.ok){let detail="";try{detail=(await response.text()).slice(0,350)}c
 const data=await response.json();
 const answer=data.choices?.[0]?.message?.content;
 if(typeof answer!=="string"||!answer.trim())throw Error("The cloud gateway returned no text.");
+cloudAIError="";
 return answer.trim();
 }catch(error){
-if(localEngine){const backup=await askLocal();return "The free cloud service was unavailable ("+error.message+"). I answered using your smaller on-device model instead.\n\n"+backup}
-throw Error("Free cloud AI is temporarily unavailable: "+error.message+". Try again later, or load the on-device model in Settings.");
+const detail=error&&error.message?error.message:String(error);
+const networkFailure=/failed to fetch|networkerror|load failed|network request failed/i.test(detail);
+cloudAIError=networkFailure
+?"Cloud gateway unreachable. The browser could not connect to api.llmfaucet.dev; this may be a gateway outage, DNS/network problem, or CORS rejection."
+:"Cloud gateway error: "+detail;
+loadSettings();
+if(localEngine){const backup=await askLocal();return "Shared cloud AI is unavailable ("+detail+"). I used your on-device model instead.\n\n"+backup}
+throw Error(networkFailure
+?"The shared cloud gateway could not be reached. This is not a problem with your prompt. Try again later, or select Private and load the on-device model."
+:"The shared cloud service returned an error: "+detail+". Try again later, or select Private and load the on-device model.");
 }
 }
 if(localEngine)return await askLocal();
 return null;
 }
+
 
 let sendInProgress=false;
 async function send(){
@@ -319,6 +331,7 @@ if(!active())newChat();
 add("user",message);
 let reply;
 if(message.startsWith("/"))reply=local(message);
+else if(!cloudAI&&!customAI&&!localEngine)reply="Private AI is selected, but the model has not been loaded in this browser session yet. Click “Load & use private AI” on the home screen or “Load and switch to private AI” in Settings.";
 else reply=await ask();
 if(reply===null||reply===undefined||!String(reply).trim())reply=local(message);
 add("assistant",String(reply));
@@ -379,7 +392,7 @@ $("endpoint").value=api.endpoint;$("model").value=api.model;
 $("connectionhelp").textContent=on?"A separate API model is connected for this browser session.":"No personal API key is required for either the public cloud route or the private local model.";
 $("localAiStatus").textContent=localEngine?((cloudAI||customAI)?"Private model is ready. Select it to keep prompts on this device.":"Private AI is active. Prompts are processed in this browser."):(localEngineLoading?"Loading the private model…":(localAIError||"Not loaded. Chats and notes remain saved in this browser."));
 $("cloudModel").value=cloudModel;
-$("cloudAIStatus").textContent=cloudAI?"Cloud AI is selected. Prompts are sent to an external shared gateway; availability and limits are not guaranteed.":customAI?"Your custom API is selected. Prompts are sent to the provider configured below.":"Private AI is selected for this browser. The cloud remains available whenever you choose it.";
+$("cloudAIStatus").textContent=cloudAI?(cloudAIError||"Cloud AI is selected. Prompts are sent to an external shared gateway; availability and limits are not guaranteed."):customAI?"Your custom API is selected. Prompts are sent to the provider configured below.":"Private AI is selected for this browser. The cloud remains available whenever you choose it.";
 $("enableCloudAI").textContent=cloudAI?"Cloud AI is selected":"Use shared cloud AI";
 $("status").textContent=cloudAI?"Shared cloud AI":customAI?"Custom API · Session":localEngine?"Private AI · This device":on?"Custom API · Session":"Local tools";
 drawHomeAI();
@@ -387,6 +400,7 @@ drawHomeAI();
 function setAIChoice(choice){
 if(choice==="local"&&!localEngine){toast("Load the private model first.");return false}
 cloudAI=choice==="cloud";
+cloudAIError="";
 customAI=false;
 try{localStorage.setItem("pd-ai-mode",choice);sessionStorage.setItem("pd_cloud_ai",cloudAI?"on":"off")}catch(e){}
 loadSettings();drawHomeAI();return true;
@@ -397,10 +411,10 @@ if(!privateButton||!privateStatus||!cloudButton||!cloudState||!cloudStatus)retur
 privateButton.textContent=localEngine?((cloudAI||customAI)?"Switch to private AI":"Private AI is active"):(localEngineLoading?"Loading private model…":"Load & use private AI");
 privateButton.disabled=localEngineLoading||(!cloudAI&&!customAI&&!!localEngine);
 privateStatus.textContent=localEngine?((cloudAI||customAI)?"Ready on this device. Switch in one click.":"Active · Prompts stay on this device."):(localEngineLoading?"Downloading and preparing the model in this browser…":(localAIError||"No account or key. One-time download; requires WebGPU."));
-cloudState.textContent=cloudAI?"IN USE":"AVAILABLE";
+cloudState.textContent=cloudAI?(cloudAIError?"UNREACHABLE":"IN USE"):"AVAILABLE";
 cloudButton.textContent=cloudAI?"Shared cloud AI is selected":"Use shared cloud AI";
 cloudButton.disabled=cloudAI;
-cloudStatus.textContent=cloudAI?"Active · external shared service · public limits apply":"Available · messages go to an external service.";
+cloudStatus.textContent=cloudAI?(cloudAIError||"Active · external shared service · public limits apply"):"Available · messages go to an external service.";
 $("quickPrivateAI").classList.toggle("active",!cloudAI&&!customAI);$("quickCloudAI").classList.toggle("active",cloudAI);$("quickPrivateAI").textContent=localEngine?"Private":"Private · load";
 $("status").textContent=cloudAI?"Shared cloud AI":customAI?"Custom API · Session":localEngine?"Private AI · This device":"Private mode · model not loaded";$("modePrivacyHint").textContent=cloudAI?"Cloud AI is active. Messages and attached text are sent to a shared external service.":customAI?"Custom API mode is active. Messages are sent to the API provider configured in Settings.":"Private mode is selected. "+(localEngine?"Prompts are processed on this device.":"Load the on-device model before starting a private AI conversation.");
 }
@@ -421,7 +435,7 @@ $("connect").onclick=()=>{let endpoint=$("endpoint").value.trim().replace(/\/+$/
 $("backup").onclick=()=>saveFile("pritidipa-workspace.json",JSON.stringify({chats,notes},null,2),"application/json");$("import").onchange=function(){let f=this.files?.[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.chats)||!Array.isArray(d.notes))throw Error();chats=d.chats;notes=d.notes;current=chats[0]?.id||null;persist();render();drawNotes();toast("Backup imported")}catch(e){toast("Invalid backup")}};r.readAsText(f)};
 $("clear").onclick=()=>{if(!confirm("Clear chats and notes saved in this browser?"))return;chats=[];notes=[];localStorage.removeItem(K);localStorage.removeItem(N);newChat();drawNotes()};
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){$("filter").focus();e.preventDefault()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="n")newChat()});
-if(!current){let c={id:id(),title:"Welcome",mode:"General",messages:[]};chats.unshift(c);current=c.id;persist()}if(MODES.includes(active()?.mode))mode=active().mode;loadSettings();render();drawHomeAI();drawNotes();links();drawTimer();if(!cloudAI&&!customAI)loadLocalAI();
+if(!current){let c={id:id(),title:"Welcome",mode:"General",messages:[]};chats.unshift(c);current=c.id;persist()}if(MODES.includes(active()?.mode))mode=active().mode;loadSettings();render();drawHomeAI();drawNotes();links();drawTimer();if(localStorage.getItem("pd-ai-mode")==="local"&&!cloudAI&&!customAI)loadLocalAI();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 })();
 </script></body></html>
