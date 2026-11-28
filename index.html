@@ -191,10 +191,10 @@ progress{accent-color:var(--green)}
 <p class="choice-foot">SmolLM2 360M · approximately 376 MB graphics memory · quality is more limited than cloud models.</p>
 </article>
 <article class="ai-choice cloud-choice">
-<div class="choice-top"><span>02 &nbsp; / &nbsp; Shared cloud</span><span class="choice-stamp cloud" id="homeCloudState">AVAILABLE</span></div>
+<div class="choice-top"><span>02 &nbsp; / &nbsp; Free cloud · automatic fallback</span><span class="choice-stamp cloud" id="homeCloudState">AVAILABLE</span></div>
 <h2>Reach beyond this device.</h2>
-<p>Use the shared no-key AI gateway for potentially stronger answers. It sends your messages to an external service and depends on its public capacity.</p>
-<div class="choice-action-row"><button class="choice-action" id="homeCloudAI">Use cloud AI</button><p class="choice-status" id="homeCloudStatus">Optional · External service · Availability is not guaranteed.</p></div>
+<p>Use two public, no-key AI routes in order: OVHcloud Olala first, then llmfaucet if the first route is unavailable or rate-limited. Your messages leave this device. Both services can have outages or usage limits.</p>
+<div class="choice-action-row"><button class="choice-action" id="homeCloudAI">Use free cloud AI</button><p class="choice-status" id="homeCloudStatus">Optional · OVHcloud first, llmfaucet backup.</p></div>
 <p class="choice-foot">No individual API key · Public rate limits apply · Avoid sensitive or confidential information.</p>
 </article>
 </div>
@@ -207,14 +207,14 @@ progress{accent-color:var(--green)}
 <section class="view" id="v-research"><div class="head"><div><div class="eyebrow">Explore with intention</div><h1>Research desk</h1><p>Discover papers and build a careful literature trail.</p></div><button class="secondary" id="askresearch">Ask in chat ↗</button></div><div class="panel"><h3>Search the literature</h3><div class="field"><label>Research topic</label><input id="query" placeholder="e.g. wearable PPG accuracy"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="search">Search Google Scholar ↗</button><button class="secondary" id="searchOpenResearch">Search open APIs (no key)</button></div></div><div class="panel" id="researchResults" style="display:none;margin-top:13px"><h3>Open research search</h3><p id="researchStatus">Search results from public scholarly databases.</p><div id="researchResultList"></div></div><div class="resources"><a class="resource" id="scholar" target="_blank" rel="noopener"><b>Google Scholar</b><small>Articles, citations and related work.</small></a><a class="resource" id="openalex" target="_blank" rel="noopener"><b>OpenAlex</b><small>Open catalogue of scholarly works.</small></a><a class="resource" id="crossref" target="_blank" rel="noopener"><b>Crossref</b><small>Publication metadata and DOIs.</small></a><a class="resource" id="arxiv" target="_blank" rel="noopener"><b>arXiv</b><small>Open research preprints.</small></a><a class="resource" id="pubmed" target="_blank" rel="noopener"><b>PubMed</b><small>Biomedical and life sciences.</small></a><a class="resource" id="semantic" target="_blank" rel="noopener"><b>Semantic Scholar</b><small>Paper discovery and connections.</small></a></div><div class="panel" style="margin-top:13px"><h3>Review checklist</h3><p>Record the research question, databases, exact search strings, search date, criteria, study design, population, outcomes, limitations and conflicts. Separate source claims from your interpretation.</p><button class="secondary" id="checklist">Copy checklist</button></div></section>
 <section class="view" id="v-notes"><div class="head"><div><div class="eyebrow">A place to keep the thread</div><h1>Notes & library</h1><p>Save discoveries, drafts and reading notes locally.</p></div><button class="primary" id="addnote">＋ New note</button></div><div class="panel" id="editor" style="display:none"><div class="field"><label>Title</label><input id="ntitle" placeholder="A thought worth keeping"></div><div class="field"><label>Note</label><textarea id="nbody" placeholder="Write freely…"></textarea></div><button class="secondary" id="cancelnote">Cancel</button> <button class="primary" id="savenote">Save note</button></div><input class="input" id="notefilter" placeholder="Search notes…"><div id="notes"></div></section>
 <section class="view" id="v-focus"><div class="head"><div><div class="eyebrow">Protect your attention</div><h1>Focus room</h1><p>Choose a session for deep work or a proper pause.</p></div></div><div class="panel timerbox"><div class="eyebrow" id="timerlabel">FOCUS SESSION</div><div class="ring" id="ring"><div class="time" id="time">25:00</div></div><div class="muted" id="timerhint">One thing at a time</div><div class="timer-controls"><button class="secondary" id="reset">↺ Reset</button> <button class="primary" id="start">Start</button> <button class="secondary" id="skip">Next ↗</button></div><div class="modes"><button class="chip active" data-timer="focus">25 min focus</button><button class="chip" data-timer="short">5 min break</button><button class="chip" data-timer="long">15 min break</button></div></div><div class="panel"><h3>Today's intention</h3><input class="input" id="intention" placeholder="What deserves your attention today?"><button class="secondary" id="saveintention" style="margin-top:10px">Save intention</button></div></section>
-<section class="view" id="v-settings"><div class="head"><div><div class="eyebrow">Make it yours</div><h1>Settings & data</h1><p>Connect a model, manage privacy and back up your workspace.</p></div></div><div class="panel" id="privateAISettings"><h3>Private AI on this device</h3><p>Choose this when privacy matters more than model capability. After the one-time download, your prompts are processed locally in this browser rather than sent to an AI service. No account, API key or payment is needed.</p><p class="muted">SmolLM2 360M · requires WebGPU. The app selects q4f16 (about 376 MB graphics memory) when shader-f16 is supported, otherwise q4f32 (about 580 MB). The small model is less capable than larger hosted models.</p><button class="primary" id="loadLocalAI">Load and switch to private AI</button><p id="localAiStatus" class="muted" style="margin-top:10px">Not loaded. Your existing notes and chats will remain saved.</p><progress id="localAiProgress" max="100" value="0" style="width:100%;height:8px;display:none"></progress></div><div class="panel" id="freeCloudPanel"><h3>Shared cloud AI</h3><p>Cloud AI is optional and is not private. Prompts and attached text are sent to a shared third-party gateway and its selected upstream provider. Capacity is experimental and rate-limited, and available models can change. Do not send passwords, personal records or confidential research. Switch back to private AI above whenever you prefer to keep prompts on this device.</p><div class="field"><label>Cloud model strategy</label><select id="cloudModel" class="input"><option value="auto:smart">Auto · stronger reasoning (recommended)</option><option value="auto">Auto · balanced general use</option><option value="auto:coding">Auto · coding</option><option value="auto:fast">Auto · faster responses</option></select></div><button class="primary" id="enableCloudAI">Use shared cloud AI</button> <button class="secondary" id="disableCloudAI">Load private AI instead</button><p id="cloudAIStatus" class="muted" style="margin-top:10px">Cloud mode is optional. Choose private AI to process prompts on this device.</p><p class="muted">Gateway: <a href="https://github.com/llmfaucet/llmfaucet" target="_blank" rel="noopener">llmfaucet documentation ↗</a>. Anonymous requests use the documented placeholder credential, not a private API key. Its current documentation lists a 20-request daily anonymous allowance; limits may change.</p></div><div class="panel"><h3>Optional API connection (advanced)</h3><p>To make this website answer open-ended questions, connect an AI provider using its API key. Your ChatGPT or GitHub sign-in does not automatically connect this separate website. The key stays in this browser session and is never committed to GitHub. Never paste it into chat or a public file. Some hosted AI providers require account holders to be 18 or older; only connect a service if you meet its terms. Guardian permission does not override a provider's minimum age. Keep paid billing disabled unless a parent or guardian has explicitly arranged it. For a public website, a private server-side proxy is safer.</p><div class="field"><label>API base URL</label><input id="endpoint" class="input" value="https://api.openai.com/v1"></div><div class="field"><label>Model</label><input id="model" class="input" value="gpt-4o-mini"></div><div class="field"><label>API key (session only)</label><input id="key" class="input" type="password" autocomplete="off"></div><button class="primary" id="connect">Connect model</button> <button class="secondary" id="disconnect">Disconnect</button><p class="muted" id="connectionhelp"></p></div><div class="twocol"><div class="panel"><h3>Workspace backup</h3><p>Export chats and notes or restore a JSON backup.</p><button class="secondary" id="backup">Export JSON ↓</button><label class="secondary" style="display:inline-block;margin-top:9px">Import JSON ↑<input type="file" id="import" hidden accept=".json"></label></div><div class="panel"><h3>Privacy controls</h3><p>Everything stays in this browser. No analytics or hosted database.</p><button class="secondary" id="clear">Clear local data</button></div></div><div class="panel"><h3>Keyboard shortcuts</h3><p>Ctrl + Enter sends · Ctrl + Shift + N creates a conversation · Ctrl + K searches history.</p></div><div class="panel"><h3>About</h3><p>Pritidipa Das is a static GitHub Pages-friendly workspace with six chat modes, notes, scholarly discovery, file context, voice input, focus timer, export/import, themes and an optional model connection.</p><p class="muted">New visitors start in Private mode. They can choose to load the local model or opt into shared cloud mode. Verify AI-generated answers, research claims and references independently.</p></div></section>
+<section class="view" id="v-settings"><div class="head"><div><div class="eyebrow">Make it yours</div><h1>Settings & data</h1><p>Connect a model, manage privacy and back up your workspace.</p></div></div><div class="panel" id="privateAISettings"><h3>Private AI on this device</h3><p>Choose this when privacy matters more than model capability. After the one-time download, your prompts are processed locally in this browser rather than sent to an AI service. No account, API key or payment is needed.</p><p class="muted">SmolLM2 360M · requires WebGPU. The app selects q4f16 (about 376 MB graphics memory) when shader-f16 is supported, otherwise q4f32 (about 580 MB). The small model is less capable than larger hosted models.</p><button class="primary" id="loadLocalAI">Load and switch to private AI</button><p id="localAiStatus" class="muted" style="margin-top:10px">Not loaded. Your existing notes and chats will remain saved.</p><progress id="localAiProgress" max="100" value="0" style="width:100%;height:8px;display:none"></progress></div><div class="panel" id="freeCloudPanel"><h3>Shared cloud AI</h3><p>Cloud AI is optional and is not private. Prompts and attached text are sent to a shared third-party gateway and its selected upstream provider. Capacity is experimental and rate-limited, and available models can change. Do not send passwords, personal records or confidential research. Switch back to private AI above whenever you prefer to keep prompts on this device.</p><p class="muted">Automatic order: OVHcloud Olala Mini (no key, anonymous limit 2 requests/minute per IP and model), then llmfaucet (experimental shared gateway). No API key is needed for either route. Availability is not guaranteed.</p><div class="field"><label>Backup model strategy (llmfaucet only)</label><select id="cloudModel" class="input"><option value="auto:smart">Auto · stronger reasoning (recommended)</option><option value="auto">Auto · balanced general use</option><option value="auto:coding">Auto · coding</option><option value="auto:fast">Auto · faster responses</option></select></div><button class="primary" id="enableCloudAI">Use shared cloud AI</button> <button class="secondary" id="disableCloudAI">Load private AI instead</button><p id="cloudAIStatus" class="muted" style="margin-top:10px">Cloud mode is optional. Choose private AI to process prompts on this device.</p><p class="muted">Providers: <a href="https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/" target="_blank" rel="noopener">OVHcloud model catalogue ↗</a> · <a href="https://github.com/llmfaucet/llmfaucet" target="_blank" rel="noopener">llmfaucet documentation ↗</a>. The OVHcloud route sends no Authorization header. Both providers receive prompts and attached text when selected; do not send confidential information.</p></div><div class="panel"><h3>Optional API connection (advanced)</h3><p>To make this website answer open-ended questions, connect an AI provider using its API key. Your ChatGPT or GitHub sign-in does not automatically connect this separate website. The key stays in this browser session and is never committed to GitHub. Never paste it into chat or a public file. Some hosted AI providers require account holders to be 18 or older; only connect a service if you meet its terms. Guardian permission does not override a provider's minimum age. Keep paid billing disabled unless a parent or guardian has explicitly arranged it. For a public website, a private server-side proxy is safer.</p><div class="field"><label>API base URL</label><input id="endpoint" class="input" value="https://api.openai.com/v1"></div><div class="field"><label>Model</label><input id="model" class="input" value="gpt-4o-mini"></div><div class="field"><label>API key (session only)</label><input id="key" class="input" type="password" autocomplete="off"></div><button class="primary" id="connect">Connect model</button> <button class="secondary" id="disconnect">Disconnect</button><p class="muted" id="connectionhelp"></p></div><div class="twocol"><div class="panel"><h3>Workspace backup</h3><p>Export chats and notes or restore a JSON backup.</p><button class="secondary" id="backup">Export JSON ↓</button><label class="secondary" style="display:inline-block;margin-top:9px">Import JSON ↑<input type="file" id="import" hidden accept=".json"></label></div><div class="panel"><h3>Privacy controls</h3><p>Everything stays in this browser. No analytics or hosted database.</p><button class="secondary" id="clear">Clear local data</button></div></div><div class="panel"><h3>Keyboard shortcuts</h3><p>Ctrl + Enter sends · Ctrl + Shift + N creates a conversation · Ctrl + K searches history.</p></div><div class="panel"><h3>About</h3><p>Pritidipa Das is a static GitHub Pages-friendly workspace with six chat modes, notes, scholarly discovery, file context, voice input, focus timer, export/import, themes and an optional model connection.</p><p class="muted">New visitors start in Private mode. They can choose to load the local model or opt into shared cloud mode. Verify AI-generated answers, research claims and references independently.</p></div></section>
 </div></main></div><div class="toast" id="toast"></div>
 <script>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),K="pd-chats-v1",N="pd-notes-v1",MODES=["General","Research","Writing","Study","Coding","Ideas"],LOCAL_MODEL_ID="SmolLM2-360M-Instruct-q4f16_1-MLC",LOCAL_FALLBACK_MODEL_ID="SmolLM2-360M-Instruct-q4f32_1-MLC";
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-let chats=read(K,[]),notes=read(N,[]),current=chats[0]?.id||null,mode="General",fileText="",fileName="",edit=null,seconds=1500,total=1500,timer=null,running=false,kind="focus",recognition=null,localEngine=null,localEngineLoading=false,localAIError="",cloudAI=false,cloudAIError="",customAI=false,cloudModel="auto:smart",api={endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"};
+let chats=read(K,[]),notes=read(N,[]),current=chats[0]?.id||null,mode="General",fileText="",fileName="",edit=null,seconds=1500,total=1500,timer=null,running=false,kind="focus",recognition=null,localEngine=null,localEngineLoading=false,localAIError="",cloudAI=false,cloudAIError="",cloudAIProvider="",customAI=false,cloudModel="auto:smart",api={endpoint:"https://api.openai.com/v1",model:"gpt-4o-mini"};
 try{api.endpoint=sessionStorage.getItem("pd_endpoint")||api.endpoint;api.model=sessionStorage.getItem("pd_model")||api.model;const savedAiMode=localStorage.getItem("pd-ai-mode");customAI=savedAiMode==="custom"&&!!sessionStorage.getItem("pd_key");cloudAI=savedAiMode==="cloud"&&!customAI;cloudModel=sessionStorage.getItem("pd_cloud_model")||cloudModel}catch(e){}
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),active=()=>chats.find(c=>c.id===current);
 function persist(){localStorage.setItem(K,JSON.stringify(chats));localStorage.setItem(N,JSON.stringify(notes))}
@@ -282,41 +282,75 @@ async function ask(){
 let messages=(active()?.messages||[]).slice(-12).map(m=>({role:m.role,content:m.content}));
 if(fileText&&messages.length)messages[messages.length-1].content+="\nAttached file "+fileName+":\n"+fileText.slice(0,20000);
 const fullMessages=[{role:"system",content:system()}].concat(messages);
-async function askLocal(){if(!localEngine)return null;const result=await localEngine.chat.completions.create({messages:fullMessages,temperature:.65,max_tokens:700});return result.choices?.[0]?.message?.content||null}
+async function askLocal(){
+if(!localEngine)return null;
+const result=await localEngine.chat.completions.create({messages:fullMessages,temperature:.65,max_tokens:700});
+return result.choices?.[0]?.message?.content||null;
+}
+async function requestChat(endpoint,body,headers,label){
+const controller=new AbortController();
+const timeoutId=setTimeout(()=>controller.abort(),30000);
+try{
+const response=await fetch(endpoint,{
+method:"POST",
+mode:"cors",
+credentials:"omit",
+cache:"no-store",
+headers,
+body:JSON.stringify(body),
+signal:controller.signal
+});
+if(!response.ok){
+let detail="";
+try{detail=(await response.text()).slice(0,280)}catch(e){}
+throw Error("HTTP "+response.status+(detail?": "+detail:""));
+}
+const data=await response.json();
+const raw=data.choices?.[0]?.message?.content;
+const answer=typeof raw==="string"?raw:Array.isArray(raw)?raw.map(part=>typeof part?.text==="string"?part.text:"").join(""):"";
+if(!answer.trim())throw Error("The provider returned no assistant text.");
+return answer.trim();
+}catch(error){
+if(error?.name==="AbortError")throw Error("Request timed out after 30 seconds.");
+if(error instanceof TypeError)throw Error("Network/CORS failure: "+error.message);
+throw error;
+}finally{
+clearTimeout(timeoutId);
+}
+}
 if(customAI){
 const key=sessionStorage.getItem("pd_key");
 if(!key)throw Error("The custom API key is no longer available in this browser session. Reconnect it in Settings.");
 let base=api.endpoint;while(base.endsWith("/"))base=base.slice(0,-1);
 let url=base.endsWith("/chat/completions")?base:base+"/chat/completions";
-let response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:api.model,messages:fullMessages,temperature:.6,max_tokens:1200})});
-if(!response.ok){let detail="";try{detail=(await response.text()).slice(0,350)}catch(e){}throw Error("Custom API returned HTTP "+response.status+(detail?": "+detail:""))}
-let data=await response.json(),answer=data.choices?.[0]?.message?.content;
-if(typeof answer!=="string"||!answer.trim())throw Error("The custom API returned no text.");
-return answer.trim();
+return await requestChat(url,{model:api.model,messages:fullMessages,temperature:.6,max_tokens:1200},{"Content-Type":"application/json","Authorization":"Bearer "+key},"Custom API");
 }
 if(cloudAI){
+const providers=[
+{name:"OVHcloud Olala Mini",url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Olala-v1.0-mini-7A1B",headers:{"Content-Type":"application/json"}},
+{name:"llmfaucet",url:"https://api.llmfaucet.dev/v1/chat/completions",model:cloudModel,headers:{"Content-Type":"application/json","Authorization":"Bearer free"}}
+];
+const failures=[];
+for(const provider of providers){
 try{
-const response=await fetch("https://api.llmfaucet.dev/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer free"},body:JSON.stringify({model:cloudModel,messages:fullMessages,temperature:.55,max_tokens:1200})});
-if(!response.ok){let detail="";try{detail=(await response.text()).slice(0,350)}catch(e){}throw Error("Cloud gateway returned HTTP "+response.status+(detail?": "+detail:""))}
-const data=await response.json();
-const answer=data.choices?.[0]?.message?.content;
-if(typeof answer!=="string"||!answer.trim())throw Error("The cloud gateway returned no text.");
-const hadCloudError=!!cloudAIError;
+const answer=await requestChat(provider.url,{model:provider.model,messages:fullMessages,temperature:.55,max_tokens:1100},provider.headers,provider.name);
 cloudAIError="";
-if(hadCloudError)loadSettings();
-return answer.trim();
+cloudAIProvider=provider.name;
+loadSettings();
+return answer;
 }catch(error){
 const detail=error&&error.message?error.message:String(error);
-const networkFailure=/failed to fetch|networkerror|load failed|network request failed/i.test(detail);
-cloudAIError=networkFailure
-?"Cloud gateway unreachable. The browser could not connect to api.llmfaucet.dev; this may be a gateway outage, DNS/network problem, or CORS rejection."
-:"Cloud gateway error: "+detail;
-loadSettings();
-if(localEngine){const backup=await askLocal();return "Shared cloud AI is unavailable ("+detail+"). I used your on-device model instead.\n\n"+backup}
-throw Error(networkFailure
-?"The shared cloud gateway could not be reached. This is not a problem with your prompt. Try again later, or select Private and load the on-device model."
-:"The shared cloud service returned an error: "+detail+". Try again later, or select Private and load the on-device model.");
+failures.push(provider.name+": "+detail);
 }
+}
+const failureSummary=failures.join(" | ");
+cloudAIError="No free cloud provider responded. "+failureSummary;
+loadSettings();
+if(localEngine){
+const backup=await askLocal();
+return "Both free cloud routes were unavailable, so I used your on-device model instead.\n\n"+backup;
+}
+throw Error("Neither free cloud provider could answer. "+failureSummary+". Your message is saved. Try again later, or switch to Private and load the on-device model.");
 }
 if(localEngine)return await askLocal();
 return null;
@@ -394,7 +428,7 @@ $("endpoint").value=api.endpoint;$("model").value=api.model;
 $("connectionhelp").textContent=on?"A separate API model is connected for this browser session.":"No personal API key is required for either the public cloud route or the private local model.";
 $("localAiStatus").textContent=localEngine?((cloudAI||customAI)?"Private model is ready. Select it to keep prompts on this device.":"Private AI is active. Prompts are processed in this browser."):(localEngineLoading?"Loading the private model…":(localAIError||"Not loaded. Chats and notes remain saved in this browser."));
 $("cloudModel").value=cloudModel;
-$("cloudAIStatus").textContent=cloudAI?(cloudAIError||"Cloud AI is selected. Prompts are sent to an external shared gateway; availability and limits are not guaranteed."):customAI?"Your custom API is selected. Prompts are sent to the provider configured below.":"Private AI is selected for this browser. The cloud remains available whenever you choose it.";
+$("cloudAIStatus").textContent=cloudAI?(cloudAIError||(cloudAIProvider?"Connected via "+cloudAIProvider+". Prompts are processed by an external service.":"Automatic cloud fallback is ready: OVHcloud Olala Mini, then llmfaucet.")):customAI?"Your custom API is selected. Prompts are sent to the provider configured below.":"Private AI is selected for this browser. The cloud remains available whenever you choose it.";
 $("enableCloudAI").textContent=cloudAI?"Cloud AI is selected":"Use shared cloud AI";
 $("status").textContent=cloudAI?"Shared cloud AI":customAI?"Custom API · Session":localEngine?"Private AI · This device":on?"Custom API · Session":"Local tools";
 drawHomeAI();
@@ -403,6 +437,7 @@ function setAIChoice(choice){
 if(choice==="local"&&!localEngine){toast("Load the private model first.");return false}
 cloudAI=choice==="cloud";
 cloudAIError="";
+cloudAIProvider="";
 customAI=false;
 try{localStorage.setItem("pd-ai-mode",choice);sessionStorage.setItem("pd_cloud_ai",cloudAI?"on":"off")}catch(e){}
 loadSettings();drawHomeAI();return true;
@@ -413,17 +448,17 @@ if(!privateButton||!privateStatus||!cloudButton||!cloudState||!cloudStatus)retur
 privateButton.textContent=localEngine?((cloudAI||customAI)?"Switch to private AI":"Private AI is active"):(localEngineLoading?"Loading private model…":"Load & use private AI");
 privateButton.disabled=localEngineLoading||(!cloudAI&&!customAI&&!!localEngine);
 privateStatus.textContent=localEngine?((cloudAI||customAI)?"Ready on this device. Switch in one click.":"Active · Prompts stay on this device."):(localEngineLoading?"Downloading and preparing the model in this browser…":(localAIError||"No account or key. One-time download; requires WebGPU."));
-cloudState.textContent=cloudAI?(cloudAIError?"UNREACHABLE":"IN USE"):"AVAILABLE";
-cloudButton.textContent=cloudAI?"Shared cloud AI is selected":"Use shared cloud AI";
+cloudState.textContent=cloudAI?(cloudAIError?"OFFLINE":cloudAIProvider?"CONNECTED":"AUTO"):"AVAILABLE";
+cloudButton.textContent=cloudAI?"Free cloud AI is selected":"Use free cloud AI";
 cloudButton.disabled=cloudAI;
-cloudStatus.textContent=cloudAI?(cloudAIError||"Active · external shared service · public limits apply"):"Available · messages go to an external service.";
+cloudStatus.textContent=cloudAI?(cloudAIError||"Automatic fallback ready: OVHcloud Olala Mini → llmfaucet"):"Available · two public routes, no API key.";
 $("quickPrivateAI").classList.toggle("active",!cloudAI&&!customAI);$("quickCloudAI").classList.toggle("active",cloudAI);$("quickPrivateAI").textContent=localEngine?"Private":"Private · load";
 $("status").textContent=cloudAI?"Shared cloud AI":customAI?"Custom API · Session":localEngine?"Private AI · This device":"Private mode · model not loaded";$("modePrivacyHint").textContent=cloudAI?"Cloud AI is active. Messages and attached text are sent to a shared external service.":customAI?"Custom API mode is active. Messages are sent to the API provider configured in Settings.":"Private mode is selected. "+(localEngine?"Prompts are processed on this device.":"Load the on-device model before starting a private AI conversation.");
 }
 function timerMode(k){kind=k;running=false;clearInterval(timer);timer=null;total=k==="focus"?1500:k==="short"?300:900;seconds=total;$("timerlabel").textContent=k==="focus"?"FOCUS SESSION":k==="short"?"SHORT BREAK":"LONG BREAK";document.querySelectorAll("[data-timer]").forEach(b=>b.classList.toggle("active",b.dataset.timer===k));drawTimer()}
 function drawTimer(){$("time").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");$("start").textContent=running?"Pause":"Start";$("ring").style.setProperty("--progress",((total-seconds)/total*100)+"%")}
 function startTimer(){if(running){clearInterval(timer);running=false}else{running=true;timer=setInterval(()=>{if(seconds>0){seconds--;drawTimer()}else{clearInterval(timer);running=false;drawTimer();toast("Session complete")}},1000)}drawTimer()}
-$("new").onclick=newChat;$("filter").oninput=drawHistory;$("menu").onclick=()=>$("side").classList.toggle("open");$("homePrivateAI").onclick=loadLocalAI;$("homeCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("quickPrivateAI").onclick=loadLocalAI;$("quickCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("loadLocalAI").onclick=loadLocalAI;$("enableCloudAI").onclick=()=>{cloudModel=$("cloudModel").value;sessionStorage.setItem("pd_cloud_model",cloudModel);setAIChoice("cloud");toast("Shared cloud AI selected")};$("disableCloudAI").onclick=loadLocalAI;$("cloudModel").onchange=()=>{cloudModel=$("cloudModel").value;sessionStorage.setItem("pd_cloud_model",cloudModel);if(cloudAI)toast("Cloud model strategy updated")};
+$("new").onclick=newChat;$("filter").oninput=drawHistory;$("menu").onclick=()=>$("side").classList.toggle("open");$("homePrivateAI").onclick=loadLocalAI;$("homeCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("quickPrivateAI").onclick=loadLocalAI;$("quickCloudAI").onclick=()=>{setAIChoice("cloud");toast("Shared cloud AI selected")};$("loadLocalAI").onclick=loadLocalAI;$("enableCloudAI").onclick=()=>{cloudModel=$("cloudModel").value;sessionStorage.setItem("pd_cloud_model",cloudModel);setAIChoice("cloud");toast("Shared cloud AI selected")};$("disableCloudAI").onclick=loadLocalAI;$("cloudModel").onchange=()=>{cloudModel=$("cloudModel").value;sessionStorage.setItem("pd_cloud_model",cloudModel);if(cloudAI)toast("Backup model strategy updated")};
 document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;if(active())active().mode=mode;persist();syncMode()});document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>$("prompt").value=b.dataset.prompt);
 $("send").onclick=send;$("prompt").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};$("export").onclick=exportChat;
 $("theme").onclick=()=>{let t=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=t;localStorage.setItem("pd-theme",t)};let theme=localStorage.getItem("pd-theme");if(theme)document.documentElement.dataset.theme=theme;
