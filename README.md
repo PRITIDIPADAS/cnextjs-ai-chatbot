@@ -26,8 +26,8 @@ The first run downloads model files from the model host and browser CDN. After t
 - Six modes: General, Research, Writing, Study, Coding and Ideas.
 - Conversation history with search, switching and deletion.
 - On-device AI model that requires no API key.
-- Public-site cloud AI is enabled by default for every visitor; no one needs to enter a personal API key or turn it on manually. Visitors can opt out in their own browser.
-- Optional experimental no-key cloud AI mode through the public llmfaucet gateway, with balanced, smart, coding and fast routing selectors plus local-model fallback.
+- Private mode is selected by default for new visitors. The model download starts only after they choose to load it.
+- Optional experimental no-key cloud AI through the public llmfaucet gateway, with balanced, smart, coding and fast routing selectors; availability is not guaranteed.
 - Optional OpenAI-compatible chat endpoint for users who already have one.
 - Utility commands: /help, /time, /date, /calc, /outline, /flashcards, /research and /focus.
 - Research desk with live no-key searches of Crossref and Europe PMC, plus discovery links to Google Scholar, OpenAlex, arXiv, PubMed and Semantic Scholar.
