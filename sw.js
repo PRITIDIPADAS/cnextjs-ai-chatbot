@@ -1,4 +1,4 @@
-const CACHE = "pritidipa-das-shell-v7";
+const CACHE = "pritidipa-das-shell-v8";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
