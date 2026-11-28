@@ -360,10 +360,15 @@ let url=base.endsWith("/chat/completions")?base:base+"/chat/completions";
 return await requestChat(url,{model:api.model,messages:fullMessages,temperature:.6,max_tokens:1200},{"Content-Type":"application/json","Authorization":"Bearer "+key},"Custom API");
 }
 if(cloudAI){
+// The two final entries are alternate free routing profiles on the same LLMFaucet gateway,
+// not independent providers. They are attempted only after the first three routes fail.
+const llmfaucetBackups=["auto:fast","auto:coding","auto","auto:smart"].filter(candidate=>candidate!==cloudModel).slice(0,2);
 const providers=[
-{name:"OVHcloud Olala Mini",url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Olala-v1.0-mini-7A1B",headers:{"Content-Type":"application/json"}},
-{name:"llmfaucet",url:"https://api.llmfaucet.dev/v1/chat/completions",model:cloudModel,headers:{"Content-Type":"application/json","Authorization":"Bearer free"}},
-{name:"AI Horde (anonymous community queue)",url:"https://oai.aihorde.net/v1/chat/completions",model:"",headers:{"Content-Type":"application/json","X-Title":"Pritidipa Das AI Workspace"},timeoutMs:60000}
+{name:"OVHcloud Olala Mini",url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"Olala-v1.0-mini-7A1B",maxTokens:900,headers:{"Content-Type":"application/json"}},
+{name:"llmfaucet",url:"https://api.llmfaucet.dev/v1/chat/completions",model:cloudModel,maxTokens:900,headers:{"Content-Type":"application/json","Authorization":"Bearer free"}},
+{name:"AI Horde (anonymous community queue)",url:"https://oai.aihorde.net/v1/chat/completions",model:"",headers:{"Content-Type":"application/json","X-Title":"Pritidipa Das AI Workspace"},timeoutMs:60000},
+{name:"llmfaucet backup · "+llmfaucetBackups[0],url:"https://api.llmfaucet.dev/v1/chat/completions",model:llmfaucetBackups[0],maxTokens:700,headers:{"Content-Type":"application/json","Authorization":"Bearer free"},timeoutMs:22000},
+{name:"llmfaucet backup · "+llmfaucetBackups[1],url:"https://api.llmfaucet.dev/v1/chat/completions",model:llmfaucetBackups[1],maxTokens:700,headers:{"Content-Type":"application/json","Authorization":"Bearer free"},timeoutMs:22000}
 ];
 const failures=[];
 for(const provider of providers){
@@ -385,7 +390,7 @@ const modelIds=available.slice(0,5).map(card=>card.id);
 if(!modelIds.length)throw Error("no online community chat workers are currently listed");
 body={models:modelIds,messages:fullMessages,temperature:.65,max_tokens:128,horde:{availability_mode:"fail_fast",conformance:"best_effort"}};
 }else{
-body={model,messages:fullMessages,temperature:.55,max_tokens:provider.name==="llmfaucet"?900:1100};
+body={model,messages:fullMessages,temperature:.55,max_tokens:provider.maxTokens||1100};
 }
 const answer=await requestChat(provider.url,body,provider.headers,provider.name,provider.timeoutMs||30000);
 cloudAIError="";
@@ -398,13 +403,13 @@ failures.push(provider.name+": "+detail);
 }
 }
 const failureSummary=failures.join(" | ");
-cloudAIError="No free cloud provider responded. "+failureSummary;
+cloudAIError="No free cloud route responded after "+providers.length+" attempts. "+failureSummary;
 loadSettings();
 if(localEngine){
 const backup=await askLocal();
-return "All three free cloud routes were unavailable, so I used your on-device model instead.\n\n"+backup;
+return "All "+providers.length+" free cloud attempts were unavailable, so I used your on-device model instead.\n\n"+backup;
 }
-throw Error("None of the three free cloud providers could answer. "+failureSummary+". Your message is saved. Try again later, or switch to Private and load the on-device model.");
+throw Error("None of the "+providers.length+" free cloud attempts could answer. "+failureSummary+". Your message is saved. Try again later, or switch to Private and load the on-device model.");
 }
 if(localEngine)return await askLocal();
 return null;
