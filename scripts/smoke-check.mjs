@@ -6,19 +6,19 @@ const manifest = JSON.parse(readFileSync("manifest.webmanifest", "utf8"));
 const worker = readFileSync("sw.js", "utf8");
 const readme = readFileSync("README.md", "utf8");
 
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 assert.equal(scripts.length, 1, "Expected exactly one application script");
 new Function(scripts[0][1]);
 
-const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
 assert.deepEqual(duplicateIds, [], "HTML element IDs must be unique");
 
-const references = [...html.matchAll(/\\$\\(["']([^"']+)["']\\)/g)].map((match) => match[1]);
+const references = [...html.matchAll(/\$\(["']([^"']+)["']\)/g)].map((match) => match[1]);
 const missingIds = [...new Set(references.filter((id) => !ids.includes(id)))];
 assert.deepEqual(missingIds, [], "Every JavaScript DOM lookup must resolve to an HTML ID");
 
-const assignedHandlers = [...html.matchAll(/\\$\\(["']([^"']+)["']\\)\\.(?:onclick|oninput|onchange|onkeydown)\\s*=/g)].map((match) => match[1]);
+const assignedHandlers = [...html.matchAll(/\$\(["']([^"']+)["']\)\.(?:onclick|oninput|onchange|onkeydown)\s*=/g)].map((match) => match[1]);
 const missingHandlerIds = [...new Set(assignedHandlers.filter((id) => !ids.includes(id)))];
 assert.deepEqual(missingHandlerIds, [], "Every directly-bound UI handler must resolve to an HTML ID");
 
@@ -33,7 +33,7 @@ for (const required of [
   "SmolLM2-135M-Instruct-q0f32-MLC",
   "new AbortController()",
 ]) {
-  assert.ok(html.includes(required), `Missing required application feature: ${required}`);
+  assert.ok(html.includes(required), \`Missing required application feature: \${required}\`);
 }
 
 assert.ok(manifest.name, "Web app manifest must have a name");
