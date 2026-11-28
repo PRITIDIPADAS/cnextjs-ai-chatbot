@@ -394,7 +394,7 @@ loadSettings();drawHomeAI();return true;
 function drawHomeAI(){
 const privateButton=$("homePrivateAI"),privateStatus=$("homePrivateStatus"),cloudButton=$("homeCloudAI"),cloudState=$("homeCloudState"),cloudStatus=$("homeCloudStatus");
 if(!privateButton||!privateStatus||!cloudButton||!cloudState||!cloudStatus)return;
-privateButton.textContent=localEngine?(cloudAI?"Switch to private AI":"Private AI is active"):(localEngineLoading?"Loading private model…":"Load & use private AI");
+privateButton.textContent=localEngine?((cloudAI||customAI)?"Switch to private AI":"Private AI is active"):(localEngineLoading?"Loading private model…":"Load & use private AI");
 privateButton.disabled=localEngineLoading||(!cloudAI&&!customAI&&!!localEngine);
 privateStatus.textContent=localEngine?((cloudAI||customAI)?"Ready on this device. Switch in one click.":"Active · Prompts stay on this device."):(localEngineLoading?"Downloading and preparing the model in this browser…":(localAIError||"No account or key. One-time download; requires WebGPU."));
 cloudState.textContent=cloudAI?"IN USE":"AVAILABLE";
